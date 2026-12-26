@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <exception>
 #include <format>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <version>
@@ -175,6 +176,8 @@ inline std::string demangle(const char* name) {
 template <std::size_t num_frames_to_skip = 0>
 inline DJ_NOINLINE std::string get_backtrace() {
     static DwflApi api;
+    static std::mutex mutex;
+    const std::lock_guard lock(mutex);
     api.refresh();
 
     constexpr int max_num_frames = 16;
